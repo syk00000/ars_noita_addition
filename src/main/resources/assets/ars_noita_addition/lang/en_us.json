@@ -1,0 +1,6 @@
+{
+    "ars_noita_addition.glyph_name.effect_spell_to_power": "Spell to Power",
+    "ars_noita_addition.glyph_desc.effect_spell_to_power": "Absorbs damage from all projectiles in range and combines them into a single hit. Supports Ars Nouveau and Ars Elemental projectiles.",
+    "ars_noita_addition.glyph_name.effect_add_mana": "Add Mana",
+    "ars_noita_addition.glyph_desc.effect_add_mana": "Restores mana to the caster. This glyph does not support any augments."
+}

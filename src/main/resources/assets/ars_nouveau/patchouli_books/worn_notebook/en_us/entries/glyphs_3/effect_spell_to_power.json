@@ -1,0 +1,16 @@
+{
+  "name": "Spell to Power",
+  "icon": "ars_noita_addition:effect_spell_to_power",
+  "category": "ars_nouveau:glyphs_3",
+  "sortnum": 51,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Absorbs damage glyphs from other spell projectiles within a $(blue)3$(reset) block radius (applying spell power modifiers multiple times) to empower itself. Consolidates scattered high-frequency damage into a single devastating hit."
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_spell_to_power"
+    }
+  ]
+}

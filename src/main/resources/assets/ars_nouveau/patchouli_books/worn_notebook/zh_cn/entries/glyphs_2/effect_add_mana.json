@@ -1,0 +1,16 @@
+{
+  "name": "额外法力",
+  "icon": "ars_noita_addition:effect_add_mana",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 50,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "立即为施法者恢复 30 点魔力。"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_add_mana"
+    }
+  ]
+}

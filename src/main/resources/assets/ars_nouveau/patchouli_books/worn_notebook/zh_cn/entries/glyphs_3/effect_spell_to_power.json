@@ -1,0 +1,16 @@
+{
+  "name": "法术变力量",
+  "icon": "ars_noita_addition:effect_spell_to_power",
+  "category": "ars_nouveau:glyphs_3",
+  "sortnum": 51,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "吸收半径3格内的其他法术弹射物的伤害魔符(吃多次法强)来增强自身。将零散的高频伤害整合为单次伤害"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_spell_to_power"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Add Mana",
+  "icon": "ars_noita_addition:effect_add_mana",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 50,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Restores 30 mana to the caster instantly."
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_add_mana"
+    }
+  ]
+}
