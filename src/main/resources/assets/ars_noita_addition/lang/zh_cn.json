@@ -2,5 +2,7 @@
     "ars_noita_addition.glyph_name.effect_spell_to_power": "法术变力量",
     "ars_noita_addition.glyph_desc.effect_spell_to_power": "吸收范围内所有魔弹的伤害，整合为单次伤害。支持新生魔艺和元素魔艺的弹射物。",
     "ars_noita_addition.glyph_name.effect_add_mana": "额外法力",
-    "ars_noita_addition.glyph_desc.effect_add_mana": "为施法者恢复魔力。此魔符不支持任何强化。"
+    "ars_noita_addition.glyph_desc.effect_add_mana": "为施法者恢复魔力。此魔符不支持任何强化。",
+    "ars_noita_addition.glyph_name.effect_heavy_strike": "沉重一击",
+    "ars_noita_addition.glyph_desc.effect_heavy_strike": "提供 +20 法强，但射弹速度降低至正常的 30%。"
 }

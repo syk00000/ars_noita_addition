@@ -1,0 +1,20 @@
+{
+  "name": "Heavy Strike",
+  "icon": "ars_noita_addition:effect_heavy_strike",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 51,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The Heavy Strike augment provides a significant $(#ccf)+20$() mana power bonus, at the cost of drastically reducing the projectile's speed to only 30% of normal. This makes it excellent for combining with area-of-effect spells or spells that benefit from high damage per hit."
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_heavy_strike"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When combined with Spell to Power, each Heavy Strike augment contributes its mana power bonus to the final damage calculation, making it a powerful addition for single-hit burst damage builds."
+    }
+  ]
+}

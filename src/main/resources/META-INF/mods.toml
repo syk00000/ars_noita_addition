@@ -39,17 +39,17 @@ displayName="更noita的新生魔艺" #必填
 #displayURL="http://example.com/" #可选
 
 # 模组 JAR 根目录中用于显示徽标的文件名
-#logoFile="examplemod.png" #可选
+#logoFile="assets/ars_noita_addition/textures/item/effect_spell_to_power.png" #可选
 
 # 在模组 UI 中显示的致谢文本
-credits="Thanks for this example mod goes to Java" #可选
+credits="" #可选
 
 # 在模组 UI 中显示的作者
 authors="syk" #可选
 
 # 模组的描述文本（支持多行！）（#必填）
 description='''
-Starbuncles will conquer the world
+以魔符的形式，向新生魔艺添加一些noita特色法术
 '''
 
 # ==================== 依赖配置 ====================

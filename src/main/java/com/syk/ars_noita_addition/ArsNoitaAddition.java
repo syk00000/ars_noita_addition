@@ -2,6 +2,7 @@ package com.syk.ars_noita_addition;
 
 import com.hollingsworth.arsnouveau.api.registry.GlyphRegistry;
 import com.syk.ars_noita_addition.spell.effect.EffectAddMana;
+import com.syk.ars_noita_addition.spell.effect.EffectHeavyStrike;
 import com.syk.ars_noita_addition.spell.effect.EffectSpellToPower;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
@@ -35,7 +36,7 @@ public class ArsNoitaAddition {
         // 注册魔符
         GlyphRegistry.registerSpell(EffectSpellToPower.INSTANCE);
         GlyphRegistry.registerSpell(EffectAddMana.INSTANCE);
-        
+        GlyphRegistry.registerSpell(EffectHeavyStrike.INSTANCE);
     }
 
     public static ResourceLocation prefix(String path) {

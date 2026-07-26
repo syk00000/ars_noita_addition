@@ -1,0 +1,20 @@
+{
+  "name": "沉重一击",
+  "icon": "ars_noita_addition:effect_heavy_strike",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 51,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "沉重一击强化魔符提供显著的 $(#ccf)+20$() 法强加成，但代价是射弹速度大幅降低至正常的 30%。这使得它非常适合与范围效果法术或单次高伤害法术配合使用。"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_heavy_strike"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "当与法术变力量配合时，每个沉重一击强化魔符都会将其法强加成贡献给最终伤害计算，使其成为单次爆发伤害构筑的强大补充。"
+    }
+  ]
+}
