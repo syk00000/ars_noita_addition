@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.syk.ars_noita_addition.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "ars_noita_addition.refmap.json",
+  "mixins": [
+    "EntityProjectileSpellMixin",
+    "AbstractEffectMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

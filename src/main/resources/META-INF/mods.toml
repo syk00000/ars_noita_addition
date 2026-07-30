@@ -1,0 +1,95 @@
+# 这是一个 mods.toml 文件的示例。它包含了与加载模组相关的数据。
+# 有几个必填字段（#mandatory），还有更多是可选的（#optional）。
+# 整体格式是标准的 TOML 格式，版本 v0.5.0。
+# 注意，这个文件中有几个 TOML 列表。
+# 在以下网址找到更多关于 TOML 格式的信息：https://github.com/toml-lang/toml
+
+# ==================== 全局配置 ====================
+
+# 要加载的模组加载器类型 - 对于常规的 FML @Mod 模组，应该是 javafml
+modLoader="javafml" #必填
+
+# 模组加载器的版本范围
+loaderVersion="[35,)" #必填
+
+# 当此模组出现问题时，供用户反馈的网址
+issueTrackerURL="http://my.issue.tracker/" #可选
+
+# 许可证
+license="MIT"
+
+# ==================== 模组信息 ====================
+
+# 模组列表 - 这里允许有多少个模组由各个模组加载器决定
+[[mods]] #必填
+
+# 模组的 ID
+modId="ars_noita_addition" #必填
+
+# 模组的版本号 - 这里可以使用一些众所周知的 ${} 变量，或者直接硬编码
+version="${file.jarVersion}" #必填
+
+# 模组的显示名称
+displayName="更noita的新生魔艺" #必填
+
+# 用于检查此模组更新的 URL。详见 JSON 更新规范
+#updateJSONURL="http://myurl.me/" #可选
+
+# 此模组的“主页” URL，在模组 UI 中显示
+#displayURL="http://example.com/" #可选
+
+# 模组 JAR 根目录中用于显示徽标的文件名
+#logoFile="assets/ars_noita_addition/textures/item/effect_spell_to_power.png" #可选
+
+# 在模组 UI 中显示的致谢文本
+credits="" #可选
+
+# 在模组 UI 中显示的作者
+authors="syk" #可选
+
+# 模组的描述文本（支持多行！）（#必填）
+description='''
+以魔符的形式，向新生魔艺添加一些noita特色法术
+'''
+
+# ==================== 依赖配置 ====================
+
+# --- Forge 依赖 ---
+[[dependencies.ars_noita_addition]]
+    modId="forge"              # 依赖的模组 ID
+    mandatory=true             # 是否必须存在
+    versionRange="[40.0,)"     # 版本范围：[40.0 及以上)
+    ordering="NONE"            # 排序关系：BEFORE（之前）/ AFTER（之后）/ NONE（无）
+    side="BOTH"                # 生效端：BOTH（双方）/ CLIENT（客户端）/ SERVER（服务端）
+
+# --- Patchouli 依赖 ---
+[[dependencies.ars_noita_addition]]
+    modId="patchouli"
+    mandatory=true
+    versionRange="[1.18.1-61,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# --- Curios API 依赖 ---
+[[dependencies.ars_noita_addition]]
+    modId="curios"
+    mandatory=true
+    versionRange="[1.18.1-5.0.3.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# --- 新生魔艺 (Ars Nouveau) 依赖 ---
+[[dependencies.ars_noita_addition]]
+    modId="ars_nouveau"
+    mandatory=true
+    versionRange="[4.12.7,5.0.0)"   # 接受 4.12.7 及以上，但不包括 5.0.0
+    ordering="AFTER"
+    side="BOTH"
+
+# --- 元素魔艺 (Ars Elemental) 可选依赖 ---
+[[dependencies.ars_noita_addition]]
+    modId="ars_elemental"
+    mandatory=false              # ← 可选依赖，用户没有也能运行
+    versionRange="[0.6.0,)"
+    ordering="AFTER"
+    side="BOTH"

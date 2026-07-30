@@ -1,0 +1,16 @@
+{
+  "name": "沉重一击",
+  "icon": "ars_noita_addition:effect_heavy_strike",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 51,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "为魔弹提供 +10 法强加成，但是射弹速度降低 30%。"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_heavy_strike"
+    }
+  ]
+}

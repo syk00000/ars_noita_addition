@@ -1,0 +1,48 @@
+{
+  "type": "ars_nouveau:glyph",
+  "count": 1,
+  "exp": 160,
+  "inputItems": [
+    {
+      "item": {
+        "item": "ars_nouveau:earth_essence"
+      }
+    },
+    {
+      "item": {
+        "item": "ars_nouveau:earth_essence"
+      }
+    },
+    {
+      "item": {
+        "item": "ars_nouveau:earth_essence"
+      }
+    },
+    {
+      "item": {
+        "item": "ars_nouveau:earth_essence"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:blaze_powder"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:blaze_powder"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:diamond"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:nether_star"
+      }
+    }
+  ],
+  "output": "ars_noita_addition:effect_spell_to_power"
+}

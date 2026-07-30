@@ -1,0 +1,16 @@
+{
+  "name": "Heavy Strike",
+  "icon": "ars_noita_addition:effect_heavy_strike",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 51,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Provides +10 spell power to projectiles, but reduces projectile speed by 30%."
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_heavy_strike"
+    }
+  ]
+}

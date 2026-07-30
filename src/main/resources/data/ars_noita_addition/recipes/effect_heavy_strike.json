@@ -1,0 +1,38 @@
+{
+  "type": "ars_nouveau:glyph",
+  "count": 1,
+  "exp": 25,
+  "inputItems": [
+    {
+      "item": {
+        "item": "minecraft:blaze_powder"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:blaze_powder"
+      }
+    },
+    {
+      "item": {
+        "item": "ars_nouveau:earth_essence"
+      }
+    },
+    {
+      "item": {
+        "item": "ars_nouveau:earth_essence"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:diamond"
+      }
+    },
+    {
+      "item": {
+        "item": "ars_nouveau:glyph_amplify"
+      }
+    }
+  ],
+  "output": "ars_noita_addition:effect_heavy_strike"
+}

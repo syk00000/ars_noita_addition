@@ -1,0 +1,10 @@
+{
+    "ars_noita_addition.glyph_name.effect_spell_to_power": "法术变力量",
+    "ars_noita_addition.glyph_desc.effect_spell_to_power": "吸收其他魔弹的伤害来增强自身。将零散的高频伤害整合为单次伤害。",
+    "ars_noita_addition.glyph_name.effect_add_mana": "额外法力",
+    "ars_noita_addition.glyph_desc.effect_add_mana": "为施法者恢复魔力。此魔符不支持任何强化。",
+    "ars_noita_addition.glyph_name.effect_heavy_strike": "沉重一击",
+    "ars_noita_addition.glyph_desc.effect_heavy_strike": "只影响当前魔弹的 10 法强，但射弹速度降低至正常的 30%。",
+    "ars_noita_addition.glyph_name.effect_damage_boost": "伤害增强",
+    "ars_noita_addition.glyph_desc.effect_damage_boost": "只影响当前魔弹的 2.5 法强。"
+}

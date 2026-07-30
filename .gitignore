@@ -1,0 +1,45 @@
+# Eclipse
+bin/
+*.launch
+.settings/
+.metadata/
+.classpath
+.project
+
+# IntelliJ IDEA
+out/
+*.ipr
+*.iws
+*.iml
+.idea/
+
+# Gradle
+build/
+.gradle/
+
+# Forge MDK
+forge*changelog.txt
+
+# IDE 配置
+.vscode/
+.trae/
+
+# 文档
+.doc/
+doc/
+
+# 编译输出
+lbin/
+*.jar
+*.class
+
+# 运行时文件
+logs/
+run/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 自定义
+上传github.py

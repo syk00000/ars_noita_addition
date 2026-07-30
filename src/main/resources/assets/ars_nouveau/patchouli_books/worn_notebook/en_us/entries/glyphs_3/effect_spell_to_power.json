@@ -1,0 +1,16 @@
+{
+  "name": "Spell to Power",
+  "icon": "ars_noita_addition:effect_spell_to_power",
+  "category": "ars_nouveau:glyphs_3",
+  "sortnum": 51,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Absorbs damage from other projectiles to enhance itself. Consolidates scattered high-frequency damage into a single hit.<br>Unlike Noita, you cannot convert the same projectile's damage multiple times."
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_spell_to_power"
+    }
+  ]
+}
