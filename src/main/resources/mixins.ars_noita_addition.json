@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "ars_noita_addition.refmap.json",
   "mixins": [
-    "EntityProjectileSpellMixin",
-    "AbstractEffectMixin"
+    "EntityProjectileSpellMixin"
   ],
   "client": [],
   "injectors": {

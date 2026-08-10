@@ -1,0 +1,16 @@
+{
+  "name": "Damage Boost",
+  "icon": "ars_noita_addition:effect_damage_boost",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 52,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Provides +2.5 spell power to the current projectile.$(br2)This value stacks with each damage glyph in the spell."
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_damage_boost"
+    }
+  ]
+}

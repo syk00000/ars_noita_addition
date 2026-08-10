@@ -1,0 +1,16 @@
+{
+  "name": "弹跳",
+  "icon": "ars_noita_addition:effect_rebound",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 54,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": " +3 次魔弹弹跳次数。"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_rebound"
+    }
+  ]
+}

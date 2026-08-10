@@ -1,0 +1,20 @@
+{
+  "name": "锯片",
+  "icon": "ars_noita_addition:effect_sawblade",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 53,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "造成 20 点基础伤害，但魔弹会伤害施法者自身。这种魔弹自带一次弹跳，并且弹跳方向固定朝向施法位置。$(br2)没这个魔符我都不好意思说这是noita。"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_sawblade"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "尽管数值已经够大方了，但是为了防止你不用，给出一个法术思路：$(br2)因为锯片的弹跳方向固定朝向施法位置，所以你可以为法术加一次弹跳魔符，让魔弹可以定向弹射，多次伤害同一条线的敌人。"
+    }
+  ]
+}

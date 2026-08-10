@@ -2,10 +2,7 @@ package com.syk.ars_noita_addition;
 
 import com.hollingsworth.arsnouveau.api.registry.GlyphRegistry;
 import com.syk.ars_noita_addition.api.damage.DamageEnhanceManager;
-import com.syk.ars_noita_addition.spell.effect.EffectAddMana;
-import com.syk.ars_noita_addition.spell.effect.EffectDamageBoost;
-import com.syk.ars_noita_addition.spell.effect.EffectHeavyStrike;
-import com.syk.ars_noita_addition.spell.effect.EffectSpellToPower;
+import com.syk.ars_noita_addition.spell.effect.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -27,7 +24,6 @@ public class ArsNoitaAddition {
     public ArsNoitaAddition() {
         IEventBus modbus = FMLJavaModLoadingContext.get().getModEventBus();
 
-        // 注册配置
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ArsNoitaConfig.SERVER_SPEC, MODID + "-server.toml");
 
         modbus.addListener(this::commonSetup);
@@ -38,8 +34,10 @@ public class ArsNoitaAddition {
         GlyphRegistry.registerSpell(EffectAddMana.INSTANCE);
         GlyphRegistry.registerSpell(EffectHeavyStrike.INSTANCE);
         GlyphRegistry.registerSpell(EffectDamageBoost.INSTANCE);
+        GlyphRegistry.registerSpell(EffectSawblade.INSTANCE);
+        GlyphRegistry.registerSpell(EffectRebound.INSTANCE);
 
-        // 注册伤害增强器（供统一 Mixin 使用）
+        // 注册伤害增强器
         DamageEnhanceManager.registerEnhancer(EffectHeavyStrike.INSTANCE);
         DamageEnhanceManager.registerEnhancer(EffectDamageBoost.INSTANCE);
 

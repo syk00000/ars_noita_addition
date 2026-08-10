@@ -2,9 +2,13 @@
     "ars_noita_addition.glyph_name.effect_spell_to_power": "Spell to Power",
     "ars_noita_addition.glyph_desc.effect_spell_to_power": "Absorbs damage from other projectiles to enhance itself. <br>Consolidates scattered high-frequency damage into a single hit.",
     "ars_noita_addition.glyph_name.effect_add_mana": "Add Mana",
-    "ars_noita_addition.glyph_desc.effect_add_mana": "Restores mana to the caster. This glyph does not support any augments.",
+    "ars_noita_addition.glyph_desc.effect_add_mana": "Restores mana to the caster.",
     "ars_noita_addition.glyph_name.effect_heavy_strike": "Heavy Strike",
     "ars_noita_addition.glyph_desc.effect_heavy_strike": "Provides +10 spell power for each damage glyph, but reduces projectile speed to 30% of normal.",
     "ars_noita_addition.glyph_name.effect_damage_boost": "Damage Boost",
-    "ars_noita_addition.glyph_desc.effect_damage_boost": "Provides +2.5 spell power for each damage glyph."
+    "ars_noita_addition.glyph_desc.effect_damage_boost": "Provides +2.5 spell power for each damage glyph.",
+    "ars_noita_addition.glyph_name.effect_sawblade": "Sawblade",
+    "ars_noita_addition.glyph_desc.effect_sawblade": "Deals 20 damage, but can damage the caster.",
+    "ars_noita_addition.glyph_name.effect_rebound": "Rebound",
+    "ars_noita_addition.glyph_desc.effect_rebound": "Projectile bounces off blocks and entities. +3 rebound count."
 }

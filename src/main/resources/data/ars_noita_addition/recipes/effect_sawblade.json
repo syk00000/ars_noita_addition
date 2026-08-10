@@ -1,0 +1,28 @@
+{
+  "type": "ars_nouveau:glyph",
+  "count": 1,
+  "exp": 30,
+  "inputItems": [
+    {
+      "item": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    {
+      "item": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    {
+      "item": {
+        "item": "ars_nouveau:earth_essence"
+      }
+    }
+  ],
+  "output": "ars_noita_addition:effect_sawblade"
+}

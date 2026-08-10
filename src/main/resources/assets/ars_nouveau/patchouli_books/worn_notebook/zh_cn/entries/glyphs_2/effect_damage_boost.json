@@ -1,0 +1,16 @@
+{
+  "name": "伤害增强",
+  "icon": "ars_noita_addition:effect_damage_boost",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 52,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "为当前魔弹提供 2.5 法强加成。"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_damage_boost"
+    }
+  ]
+}

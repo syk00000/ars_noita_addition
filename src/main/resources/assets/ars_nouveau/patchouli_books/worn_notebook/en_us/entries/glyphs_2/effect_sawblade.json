@@ -1,0 +1,20 @@
+{
+  "name": "Sawblade",
+  "icon": "ars_noita_addition:effect_sawblade",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 53,
+  "pages": [
+  {
+    "type": "patchouli:text",
+    "text": "Deals 20 base damage, but the spell projectile will also damage the caster themself. This projectile comes with one bounce, and the bounce direction is always aimed at the caster's position. $(br2)I wouldn't even dare call this Noita without this glyph."
+  },
+  {
+    "type": "ars_nouveau:glyph_recipe",
+    "recipe": "ars_noita_addition:effect_sawblade"
+  },
+  {
+    "type": "patchouli:text",
+    "text": "Even though the numbers are generous enough, just in case you still don't use it, here's a spell idea: $(br2)Since the sawblade's bounce direction is always aimed at the caster, you can add a Rebound glyph to the spell, allowing the projectile to bounce in a controlled direction and damage enemies along the same line multiple times."
+  }
+  ]
+}
