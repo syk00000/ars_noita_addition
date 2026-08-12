@@ -1,0 +1,16 @@
+{
+  "name": "Bloodthirsty",
+  "icon": "ars_noita_addition:effect_bloodthirsty",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 53,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Provides $(#ccf)+7.5$() spell power to the current projectile, but the projectile will damage the caster as well.$(br)High spell power without reducing projectile speed, and no self-damage from bouncing."
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_bloodthirsty"
+    }
+  ]
+}

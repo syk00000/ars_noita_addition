@@ -8,15 +8,19 @@ import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
 import com.hollingsworth.arsnouveau.api.util.DamageUtil;
 import com.hollingsworth.arsnouveau.common.entity.EntityProjectileSpell;
 import com.hollingsworth.arsnouveau.setup.registry.DamageTypesRegistry;
+import com.syk.ars_noita_addition.api.damage.EnhanceContext;
+import com.syk.ars_noita_addition.api.damage.IDamageEnhancer;
 import com.syk.ars_noita_addition.api.damage.INoitaDamageProvider;
 import com.syk.ars_noita_addition.api.damage.NoitaDamageProperty;
 import com.syk.ars_noita_addition.api.damage.NoitaDamageRegistry;
+import com.syk.ars_noita_addition.spell.effect.EffectBloodthirsty;
 import com.syk.ars_noita_addition.spell.effect.EffectHeavyStrike;
 import com.syk.ars_noita_addition.spell.effect.EffectRebound;
 import com.syk.ars_noita_addition.spell.effect.EffectSawblade;
 import com.syk.ars_noita_addition.spell.effect.EffectSpellToPower;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,7 +41,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class EntityProjectileSpellMixin {
 
     private static final Set<Integer> HEAVY_STRIKE_APPLIED = ConcurrentHashMap.newKeySet();
-    private static final Set<Integer> BOUNCE_PROCESSED_THIS_TICK = ConcurrentHashMap.newKeySet();
 
     @Shadow
     public SpellResolver spellResolver;
@@ -46,22 +49,10 @@ public class EntityProjectileSpellMixin {
     public int pierceLeft;
 
     @Inject(
-        method = "<init>(Lnet/minecraft/world/level/Level;Lcom/hollingsworth/arsnouveau/api/spell/SpellResolver;)V",
-        at = @At("RETURN")
-    )
-    private void onProjectileCreated(Level world, SpellResolver resolver, CallbackInfo ci) {
-        EntityProjectileSpell self = (EntityProjectileSpell) (Object) this;
-        if (self.level().isClientSide()) return;
-
-        storeNoitaDamageProperty(self);
-        checkAndMarkEffects(self);
-    }
-
-    @Inject(
         method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lcom/hollingsworth/arsnouveau/api/spell/SpellResolver;)V",
         at = @At("RETURN")
     )
-    private void onProjectileCreatedWithType(EntityType<? extends EntityProjectileSpell> entityType, Level world, SpellResolver resolver, CallbackInfo ci) {
+    private void onProjectileCreated(EntityType<? extends EntityProjectileSpell> entityType, Level world, SpellResolver resolver, CallbackInfo ci) {
         EntityProjectileSpell self = (EntityProjectileSpell) (Object) this;
         if (self.level().isClientSide()) return;
 
@@ -77,8 +68,9 @@ public class EntityProjectileSpellMixin {
 
         float totalDamage = 0f;
         int damageSourceCount = 0;
-        int heavyStrikeCount = 0;
         float playerSpellPower = 0f;
+        float spellPowerBonus = 0f;
+        boolean hasSpellToPower = false;
 
         LivingEntity caster = spellResolver.spellContext.getUnwrappedCaster();
         if (caster != null) {
@@ -90,7 +82,25 @@ public class EntityProjectileSpellMixin {
         }
 
         for (AbstractSpellPart part : spell.recipe) {
-            if (part instanceof EffectSpellToPower) continue;
+            if (part instanceof IDamageEnhancer enhancer) {
+                EnhanceContext context = new EnhanceContext(
+                        null, null, caster,
+                        null, null, spellResolver,
+                        0, 0
+                );
+                spellPowerBonus += enhancer.calculateDamageBonus(context);
+            }
+        }
+
+        for (AbstractSpellPart part : spell.recipe) {
+            if (part instanceof EffectSpellToPower) {
+                hasSpellToPower = true;
+                continue;
+            }
+
+            if (part instanceof EffectHeavyStrike) {
+                continue;
+            }
 
             float baseDamage = 5.0f;
             boolean isDamageSource = false;
@@ -111,30 +121,29 @@ public class EntityProjectileSpellMixin {
             }
 
             if (isDamageSource) {
-                totalDamage += baseDamage + playerSpellPower;
+                totalDamage += baseDamage + playerSpellPower + spellPowerBonus;
                 damageSourceCount++;
             }
+        }
 
-            if (part instanceof EffectHeavyStrike) {
-                heavyStrikeCount++;
-            }
+        if (hasSpellToPower && damageSourceCount == 0) {
+            NoitaDamageProperty placeholder = new NoitaDamageProperty(0f, "physical");
+            CompoundTag extra = new CompoundTag();
+            extra.putBoolean("spell_to_power_placeholder", true);
+            placeholder.setExtraData(extra);
+            self.getPersistentData().put("noita_damage", placeholder.serializeNBT());
+            return;
         }
 
         if (damageSourceCount == 0) {
             return;
         }
 
-        if (heavyStrikeCount > 0) {
-            float damagePerSource = totalDamage / damageSourceCount;
-            float heavyStrikeBonus = damagePerSource * 10.0f * heavyStrikeCount;
-            totalDamage += heavyStrikeBonus;
-        }
-
         NoitaDamageProperty damage = new NoitaDamageProperty(totalDamage, "physical");
         CompoundTag extra = new CompoundTag();
         extra.putInt("damage_source_count", damageSourceCount);
-        extra.putInt("heavy_strike_count", heavyStrikeCount);
         extra.putFloat("player_spell_power", playerSpellPower);
+        extra.putFloat("spell_power_bonus", spellPowerBonus);
         extra.putFloat("total_damage", totalDamage);
         damage.setExtraData(extra);
 
@@ -142,6 +151,11 @@ public class EntityProjectileSpellMixin {
     }
 
     private void checkAndMarkEffects(EntityProjectileSpell self) {
+        if (self.getPersistentData().getBoolean("effects_marked")) {
+            return;
+        }
+        self.getPersistentData().putBoolean("effects_marked", true);
+
         if (spellResolver == null) return;
 
         Spell spell = spellResolver.spellContext.getSpell();
@@ -150,6 +164,7 @@ public class EntityProjectileSpellMixin {
         boolean hasSawblade = false;
         boolean hasRebound = false;
         int reboundCount = 0;
+        boolean hasBloodthirsty = false;
         LivingEntity caster = spellResolver.spellContext.getUnwrappedCaster();
 
         for (AbstractSpellPart part : spell.recipe) {
@@ -160,22 +175,33 @@ public class EntityProjectileSpellMixin {
                 hasRebound = true;
                 reboundCount += EffectRebound.DEFAULT_BOUNCE_COUNT;
             }
+            if (part instanceof EffectBloodthirsty) {
+                hasBloodthirsty = true;
+            }
+        }
+
+        if (hasSawblade || hasBloodthirsty) {
+            self.getPersistentData().putBoolean(EffectSawblade.KEY_SELF_DAMAGE, true);
         }
 
         if (hasSawblade && caster != null) {
             EffectSawblade.markProjectile(self, caster);
         }
 
+        if (hasSawblade && caster != null) {
+            EffectRebound.setBounceProperties(self, caster, 2, true);
+        }
+
         if (hasRebound && caster != null) {
-            if (!hasSawblade) {
-                EffectRebound.setBounceProperties(self, caster, 0, false);
-            }
-            EffectRebound.addBounceCount(self, reboundCount);
+            int currentBounces = EffectRebound.getRemainingBounces(self);
+            int newBounces = currentBounces + reboundCount;
+            EffectRebound.setBounceProperties(self, caster, newBounces,
+                    hasSawblade || EffectRebound.isMalicious(self));
         }
 
         if (EffectRebound.hasRebound(self)) {
             int bounceCount = EffectRebound.getRemainingBounces(self);
-            self.pierceLeft = bounceCount + 1;
+            self.pierceLeft = bounceCount;
         }
     }
 
@@ -189,8 +215,6 @@ public class EntityProjectileSpellMixin {
         if (self.level().isClientSide()) return;
 
         int id = self.getId();
-
-        BOUNCE_PROCESSED_THIS_TICK.remove(id);
 
         if (!HEAVY_STRIKE_APPLIED.contains(id)) {
             if (spellResolver != null) {
@@ -226,63 +250,115 @@ public class EntityProjectileSpellMixin {
             return;
         }
 
-        int id = self.getId();
+        CompoundTag data = self.getPersistentData();
+        boolean hasNoitaDamage = data.contains("noita_damage");
+        boolean isSpellToPowerMain = data.getBoolean("spell_to_power_is_main") &&
+                data.getBoolean("spell_to_power_active");
 
-        boolean isSpellToPower = self.getPersistentData().getBoolean(EffectSpellToPower.KEY_ACTIVE);
+        boolean damageHandled = false;
+        
+        if (hasNoitaDamage && !isSpellToPowerMain && result instanceof EntityHitResult entityResult) {
+            CompoundTag propTag = data.getCompound("noita_damage");
+            NoitaDamageProperty prop = NoitaDamageProperty.deserializeNBT(propTag);
+            float damage = prop.getDamage();
+            boolean isPlaceholder = prop.getExtraData().getBoolean("spell_to_power_placeholder");
 
-        if (isSpellToPower) {
-            float damage = self.getPersistentData().getFloat(EffectSpellToPower.KEY_DAMAGE);
-            if (damage > 0 && !self.getPersistentData().getBoolean(EffectSpellToPower.KEY_DAMAGE_DONE)) {
-                if (result instanceof EntityHitResult entityResult) {
-                    if (entityResult.getEntity() instanceof LivingEntity target) {
-                        LivingEntity caster = EffectSpellToPower.getCasterFromProjectile(self);
-                        DamageSource source = DamageUtil.source(
+            if (damage > 0 && !isPlaceholder) {
+                if (entityResult.getEntity() instanceof LivingEntity target) {
+                    LivingEntity caster = EffectSpellToPower.getCasterFromProjectile(self);
+                    DamageSource source = DamageUtil.source(
                             self.level(),
                             DamageTypesRegistry.GENERIC_SPELL_DAMAGE,
                             caster instanceof Player ? (Player) caster : null
-                        );
-                        target.hurt(source, damage);
-                        self.getPersistentData().putBoolean(EffectSpellToPower.KEY_DAMAGE_DONE, true);
-                    }
+                    );
+                    target.hurt(source, damage);
+                    damageHandled = true;
                 }
             }
         }
 
         if (EffectRebound.hasRebound(self)) {
-            if (BOUNCE_PROCESSED_THIS_TICK.contains(id)) {
+            int bounceResult = EffectRebound.handleHit(self, result);
+
+            if (bounceResult == EffectRebound.BOUNCE_RESULT_SUCCESS) {
+                ci.cancel();
+                self.getPersistentData().remove("rebound_should_damage");
                 return;
             }
-
-            EffectRebound.handleHit(self, result);
-
-            int afterBounce = EffectRebound.getRemainingBounces(self);
-            if (afterBounce > 0) {
-                self.pierceLeft = afterBounce + 1;
-            } else {
-                self.pierceLeft = 0;
-            }
-
-            BOUNCE_PROCESSED_THIS_TICK.add(id);
         }
-    }
 
-    @Inject(
-        method = "onHit",
-        at = @At(
-            value = "INVOKE",
-            target = "Lcom/hollingsworth/arsnouveau/common/entity/EntityProjectileSpell;attemptRemoval()V",
-            shift = At.Shift.BEFORE
-        ),
-        cancellable = true
-    )
-    private void onAttemptRemoval(CallbackInfo ci) {
-        EntityProjectileSpell self = (EntityProjectileSpell) (Object) this;
+        if (isSpellToPowerMain) {
+            if (data.contains("noita_damage") && !damageHandled) {
+                CompoundTag propTag = data.getCompound("noita_damage");
+                NoitaDamageProperty prop = NoitaDamageProperty.deserializeNBT(propTag);
+                float damage = prop.getDamage();
 
-        if (EffectRebound.hasRebound(self)) {
-            int remaining = EffectRebound.getRemainingBounces(self);
-            if (remaining > 0) {
-                ci.cancel();
+                if (damage > 0 && result instanceof EntityHitResult entityResult) {
+                    if (entityResult.getEntity() instanceof LivingEntity target) {
+                        LivingEntity caster = EffectSpellToPower.getCasterFromProjectile(self);
+                        DamageSource source = DamageUtil.source(
+                                self.level(),
+                                DamageTypesRegistry.GENERIC_SPELL_DAMAGE,
+                                caster instanceof Player ? (Player) caster : null
+                        );
+                        target.hurt(source, damage);
+                        damageHandled = true;
+                    }
+                }
             }
+
+            ci.cancel();
+            self.remove(Entity.RemovalReason.DISCARDED);
+            return;
+        }
+
+        if (data.getBoolean("spell_to_power_active")) {
+            boolean handled = EffectSpellToPower.handleProjectileHit(self, result);
+            if (handled) {
+                ci.cancel();
+                return;
+            }
+        }
+
+        boolean hasSelfDamage = data.getBoolean(EffectSawblade.KEY_SELF_DAMAGE);
+        if (hasSelfDamage && result instanceof EntityHitResult entityResult) {
+            if (entityResult.getEntity() instanceof LivingEntity living) {
+                Entity owner = self.getOwner();
+                if (owner != null && owner.equals(living)) {
+                    float selfDamage = 0f;
+                    if (data.getBoolean("sawblade_active")) {
+                        selfDamage = EffectSawblade.BASE_DAMAGE * EffectSawblade.SELF_DAMAGE_MULTIPLIER;
+                    } else {
+                        selfDamage = EffectBloodthirsty.SPELL_POWER_BONUS;
+                    }
+                    
+                    if (selfDamage > 0) {
+                        LivingEntity caster = EffectSpellToPower.getCasterFromProjectile(self);
+                        DamageSource source = DamageUtil.source(
+                                self.level(),
+                                DamageTypesRegistry.GENERIC_SPELL_DAMAGE,
+                                caster instanceof Player ? (Player) caster : null
+                        );
+                        living.hurt(source, selfDamage);
+                    }
+                    
+                    ci.cancel();
+                    self.remove(Entity.RemovalReason.DISCARDED);
+                    return;
+                }
+            }
+        }
+
+        if (EffectRebound.hasRebound(self) && EffectRebound.getRemainingBounces(self) <= 0) {
+            ci.cancel();
+            self.remove(Entity.RemovalReason.DISCARDED);
+            return;
+        }
+
+        if (hasNoitaDamage && !isSpellToPowerMain) {
+            ci.cancel();
+            self.remove(Entity.RemovalReason.DISCARDED);
+            return;
         }
     }
 
@@ -299,6 +375,5 @@ public class EntityProjectileSpellMixin {
         EffectSawblade.cleanupProjectile(self);
 
         HEAVY_STRIKE_APPLIED.remove(id);
-        BOUNCE_PROCESSED_THIS_TICK.remove(id);
     }
 }

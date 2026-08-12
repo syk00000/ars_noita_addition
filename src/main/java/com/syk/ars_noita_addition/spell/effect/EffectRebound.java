@@ -3,7 +3,6 @@ package com.syk.ars_noita_addition.spell.effect;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.common.entity.EntityProjectileSpell;
 import com.syk.ars_noita_addition.ArsNoitaAddition;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -19,6 +18,12 @@ public class EffectRebound extends AbstractEffect {
 
     public static final EffectRebound INSTANCE = new EffectRebound();
     public static final int DEFAULT_BOUNCE_COUNT = 3;
+
+    // 弹跳结果常量
+    public static final int BOUNCE_RESULT_NO_REBOUND = 0;      // 无弹跳属性
+    public static final int BOUNCE_RESULT_SUCCESS = 1;         // 弹跳成功
+    public static final int BOUNCE_RESULT_FAILED = 2;          // 弹跳失败（无剩余次数）
+    public static final int BOUNCE_RESULT_NO_TARGET = 3;       // 无法计算目标方向
 
     private static final ConcurrentHashMap<Integer, Integer> BOUNCE_COUNTS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Integer, Boolean> MALICIOUS_BOUNCE = new ConcurrentHashMap<>();
@@ -95,37 +100,59 @@ public class EffectRebound extends AbstractEffect {
         return MALICIOUS_BOUNCE.getOrDefault(projectile.getId(), false);
     }
 
-    public static boolean handleHit(EntityProjectileSpell projectile, HitResult hitResult) {
-        if (projectile == null || !hasRebound(projectile)) return false;
+    /**
+     * 处理弹跳逻辑 - 返回弹跳结果状态码
+     * @param projectile 弹射物
+     * @param hitResult 命中结果
+     * @return 弹跳结果状态码
+     */
+    public static int handleHit(EntityProjectileSpell projectile, HitResult hitResult) {
+        if (projectile == null || !hasRebound(projectile)) {
+            return BOUNCE_RESULT_NO_REBOUND;
+        }
 
         int id = projectile.getId();
         int remaining = BOUNCE_COUNTS.getOrDefault(id, 0);
 
+        // 如果没有剩余弹跳次数，返回失败
         if (remaining <= 0) {
             clearBounceData(id);
-            projectile.remove(Entity.RemovalReason.DISCARDED);
-            return true;
+            return BOUNCE_RESULT_FAILED;
         }
 
+        // 减少剩余弹跳次数
         int newRemaining = remaining - 1;
         BOUNCE_COUNTS.put(id, newRemaining);
         projectile.getPersistentData().putInt("rebound_bounces", newRemaining);
 
-        projectile.pierceLeft--;
+        // 减少 pierceLeft
+        if (projectile.pierceLeft > 0) {
+            projectile.pierceLeft--;
+        }
 
         boolean malicious = isMalicious(projectile);
 
+        // 计算弹跳方向
         Vec3 direction = calculateBounceDirection(projectile, hitResult, malicious);
         if (direction == null) {
-            return false;
+            clearBounceData(id);
+            return BOUNCE_RESULT_NO_TARGET;
         }
 
+        // 应用弹跳速度
         double speed = projectile.getDeltaMovement().length();
-        if (speed < 0.1) speed = 0.5;
-
+        if (speed < 0.1) {
+            speed = 0.5;
+        }
         projectile.setDeltaMovement(direction.scale(speed));
 
-        return true;
+        // 如果还有剩余弹跳次数，设置标记表示后续处理应该继续造成伤害
+        if (newRemaining > 0) {
+            // 标记弹跳成功，但需要继续造成伤害
+            projectile.getPersistentData().putBoolean("rebound_should_damage", true);
+        }
+
+        return BOUNCE_RESULT_SUCCESS;
     }
 
     private static Vec3 calculateBounceDirection(EntityProjectileSpell projectile, HitResult hitResult, boolean malicious) {
@@ -150,22 +177,23 @@ public class EffectRebound extends AbstractEffect {
         if (hitResult instanceof BlockHitResult blockHit) {
             normal = Vec3.atLowerCornerOf(blockHit.getDirection().getNormal());
         } else if (hitResult instanceof EntityHitResult) {
-            Vec3 velocity = projectile.getDeltaMovement();
-            double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
-            double verticalSpeed = Math.abs(velocity.y);
-            double angle = Math.atan2(verticalSpeed, horizontalSpeed);
+            normal = new Vec3(
+                    projectile.getX() - hitResult.getLocation().x,
+                    projectile.getY() - hitResult.getLocation().y,
+                    projectile.getZ() - hitResult.getLocation().z
+            );
+            double len = normal.length();
+            if (len < 0.001) return null;
+            normal = normal.scale(1.0 / len);
 
-            if (angle < Math.PI / 4) {
-                normal = new Vec3(velocity.x, 0, velocity.z);
-                double len = normal.length();
-                if (len < 0.001) {
-                    normal = new Vec3(0, 1, 0);
-                } else {
-                    normal = normal.scale(1.0 / len);
-                }
-            } else {
-                normal = new Vec3(0, velocity.y > 0 ? -1 : 1, 0);
-            }
+            normal = new Vec3(
+                normal.x,
+                Math.max(-0.5, Math.min(0.5, normal.y)),
+                normal.z
+            );
+            double newLen = normal.length();
+            if (newLen < 0.001) return null;
+            normal = normal.scale(1.0 / newLen);
         } else {
             return null;
         }

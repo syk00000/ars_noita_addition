@@ -10,5 +10,7 @@
     "ars_noita_addition.glyph_name.effect_sawblade": "锯片",
     "ars_noita_addition.glyph_desc.effect_sawblade": "造成 20 伤害，但会伤害施法者自身。带有锯片的魔弹拥有特殊的弹跳属性，这种魔弹自带一次弹跳，并且弹跳方向固定朝向施法位置。",
     "ars_noita_addition.glyph_name.effect_rebound": "弹跳",
-    "ars_noita_addition.glyph_desc.effect_rebound": "魔弹碰撞到方块或实体时会弹跳。 +3 次弹跳次数。"
+    "ars_noita_addition.glyph_desc.effect_rebound": "魔弹碰撞到方块或实体时会弹跳。 +3 次弹跳次数。",
+    "ars_noita_addition.glyph_name.effect_bloodthirsty": "嗜血",
+    "ars_noita_addition.glyph_desc.effect_bloodthirsty": "为法术注入嗜血力量，提升 7.5 点法术强度，但魔弹会伤害施法者自身。"
 }

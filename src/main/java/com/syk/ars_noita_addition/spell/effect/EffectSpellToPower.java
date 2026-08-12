@@ -1,16 +1,24 @@
 package com.syk.ars_noita_addition.spell.effect;
 
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.hollingsworth.arsnouveau.api.util.DamageUtil;
 import com.hollingsworth.arsnouveau.common.entity.EntityProjectileSpell;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
+import com.hollingsworth.arsnouveau.setup.registry.DamageTypesRegistry;
 import com.syk.ars_noita_addition.ArsNoitaAddition;
 import com.syk.ars_noita_addition.api.damage.NoitaDamageProperty;
+import com.syk.ars_noita_addition.api.event.NoitaDamageEvent;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -24,19 +32,12 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
 
     public static final EffectSpellToPower INSTANCE = new EffectSpellToPower();
 
-    // NBT 键名
-    public static final String KEY_ACTIVE = "spell_to_power_active";
-    public static final String KEY_DAMAGE = "spell_to_power_damage";
-    public static final String KEY_DAMAGE_DONE = "spell_to_power_damage_done";
-    public static final String KEY_IS_MAIN = "spell_to_power_main";
-    public static final String KEY_NOITA_DAMAGE = "spell_to_power_noita_damage";
-
-    // 数据存储
     private static final Map<Integer, List<WeakReference<EntityProjectileSpell>>> TICK_PROJECTILES = new ConcurrentHashMap<>();
     private static final Set<Integer> PROCESSED_PROJECTILES = ConcurrentHashMap.newKeySet();
     private static final Set<Integer> MAIN_PROJECTILES = ConcurrentHashMap.newKeySet();
     private static final Map<Integer, Integer> PROJECTILE_SPAWN_TICK = new ConcurrentHashMap<>();
     private static final Map<Integer, NoitaDamageProperty> PROJECTILE_NOITA_DAMAGE = new ConcurrentHashMap<>();
+    private static final Set<Integer> SPELL_TO_POWER_SETTLED = ConcurrentHashMap.newKeySet();
 
     private static int CLEANUP_COUNTER = 0;
     private static final int CLEANUP_INTERVAL = 100;
@@ -64,10 +65,7 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
     @Override
     public void onResolve(HitResult rayTraceResult, Level world, @NotNull LivingEntity shooter,
                           SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
-        // 法转力本身不执行任何效果
     }
-
-    // ==================== 弹射物创建监听 ====================
 
     @SubscribeEvent
     public void onEntityJoinLevel(EntityJoinLevelEvent event) {
@@ -99,17 +97,14 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
 
         if (!allProjectiles.isEmpty() && allProjectiles.get(0).getId() == projectile.getId()) {
             MAIN_PROJECTILES.add(projectile.getId());
-            projectile.setNoGravity(true);
-            projectile.setDeltaMovement(0, 0, 0);
-            projectile.getPersistentData().putBoolean(KEY_IS_MAIN, true);
-            projectile.getPersistentData().putBoolean(KEY_ACTIVE, true);
+            projectile.getPersistentData().putBoolean("spell_to_power_is_main", true);
+            projectile.getPersistentData().putBoolean("spell_to_power_active", true);
+            projectile.getPersistentData().putBoolean("spell_to_power_waiting_settle", true);
         }
 
         TICK_PROJECTILES.computeIfAbsent(currentTick, k -> Collections.synchronizedList(new ArrayList<>()))
                 .add(new WeakReference<>(projectile));
     }
-
-    // ==================== 服务端Tick处理 ====================
 
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
@@ -169,6 +164,10 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
             return;
         }
 
+        if (SPELL_TO_POWER_SETTLED.contains(mainProjectile.getId())) {
+            return;
+        }
+
         List<EntityProjectileSpell> toAbsorb = new ArrayList<>();
         for (EntityProjectileSpell p : projectiles) {
             if (p.getId() != mainProjectile.getId() && p.isAlive()) {
@@ -181,27 +180,7 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
 
         if (mergedDamage != null && mergedDamage.getDamage() > 0) {
             totalDamage = mergedDamage.getDamage();
-        }
-
-        if (totalDamage <= 0) {
-            mainProjectile.remove(Entity.RemovalReason.DISCARDED);
-            for (EntityProjectileSpell p : toAbsorb) {
-                PROCESSED_PROJECTILES.add(p.getId());
-                p.remove(Entity.RemovalReason.DISCARDED);
-            }
-            PROCESSED_PROJECTILES.add(mainProjectile.getId());
-            MAIN_PROJECTILES.remove(mainProjectile.getId());
-            PROJECTILE_SPAWN_TICK.keySet().removeAll(PROCESSED_PROJECTILES);
-            return;
-        }
-
-        CompoundTag data = mainProjectile.getPersistentData();
-        data.putFloat(KEY_DAMAGE, totalDamage);
-        data.putBoolean(KEY_ACTIVE, true);
-        data.putBoolean(KEY_DAMAGE_DONE, false);
-        
-        if (mergedDamage != null) {
-            data.put(KEY_NOITA_DAMAGE, mergedDamage.serializeNBT());
+            PROJECTILE_NOITA_DAMAGE.put(mainProjectile.getId(), mergedDamage);
         }
 
         for (EntityProjectileSpell p : toAbsorb) {
@@ -211,28 +190,56 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
 
         PROCESSED_PROJECTILES.add(mainProjectile.getId());
         MAIN_PROJECTILES.remove(mainProjectile.getId());
+
+        SPELL_TO_POWER_SETTLED.add(mainProjectile.getId());
+
+        if (totalDamage > 0) {
+            mainProjectile.getPersistentData().putFloat("spell_to_power_damage", totalDamage);
+            mainProjectile.getPersistentData().putBoolean("spell_to_power_active", true);
+            mainProjectile.getPersistentData().putBoolean("spell_to_power_damage_done", false);
+            mainProjectile.getPersistentData().put("noita_damage", mergedDamage.serializeNBT());
+            mainProjectile.getPersistentData().remove("spell_to_power_waiting_settle");
+            
+            if (mainProjectile.getDeltaMovement().lengthSqr() < 0.001) {
+                LivingEntity caster = getCasterFromProjectile(mainProjectile);
+                if (caster != null) {
+                    Vec3 lookVec = caster.getLookAngle();
+                    mainProjectile.setDeltaMovement(lookVec.scale(0.5));
+                } else {
+                    mainProjectile.setDeltaMovement(0, 0.1, 0);
+                }
+            }
+        } else {
+            mainProjectile.remove(Entity.RemovalReason.DISCARDED);
+        }
+
         PROJECTILE_SPAWN_TICK.keySet().removeAll(PROCESSED_PROJECTILES);
     }
 
-    // ==================== 伤害计算 ====================
-
-    private static NoitaDamageProperty calculateMergedDamage(EntityProjectileSpell main, List<EntityProjectileSpell> toAbsorb) {
+    private NoitaDamageProperty calculateMergedDamage(EntityProjectileSpell main, List<EntityProjectileSpell> toAbsorb) {
         float totalDamage = 0f;
         boolean hasDamage = false;
         String damageType = "physical";
 
         NoitaDamageProperty mainProp = readNoitaDamageFromProjectile(main);
         if (mainProp != null && mainProp.getDamage() > 0) {
-            totalDamage += mainProp.getDamage();
-            damageType = mainProp.getDamageType();
-            hasDamage = true;
+            boolean isPlaceholder = mainProp.getExtraData().getBoolean("spell_to_power_placeholder");
+            if (!isPlaceholder) {
+                totalDamage += mainProp.getDamage();
+                damageType = mainProp.getDamageType();
+                hasDamage = true;
+            }
         }
 
         for (EntityProjectileSpell p : toAbsorb) {
             NoitaDamageProperty prop = readNoitaDamageFromProjectile(p);
             if (prop != null && prop.getDamage() > 0) {
+                if (p.getPersistentData().getBoolean("spell_to_power_absorbed")) {
+                    continue;
+                }
                 totalDamage += prop.getDamage();
                 hasDamage = true;
+                p.getPersistentData().putBoolean("spell_to_power_absorbed", true);
             }
         }
 
@@ -241,23 +248,14 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
         }
 
         NoitaDamageProperty result = new NoitaDamageProperty(totalDamage, damageType);
-        
         CompoundTag extraData = new CompoundTag();
         extraData.putInt("absorbed_count", toAbsorb.size());
         extraData.putBoolean("spell_to_power", true);
-        
-        if (mainProp != null) {
-            CompoundTag mainExtra = mainProp.getExtraData();
-            for (String key : mainExtra.getAllKeys()) {
-                extraData.put(key, mainExtra.get(key));
-            }
-        }
-        
         result.setExtraData(extraData);
         return result;
     }
 
-    private static NoitaDamageProperty readNoitaDamageFromProjectile(EntityProjectileSpell projectile) {
+    private NoitaDamageProperty readNoitaDamageFromProjectile(EntityProjectileSpell projectile) {
         if (projectile == null) return null;
         CompoundTag data = projectile.getPersistentData();
         if (!data.contains("noita_damage")) return null;
@@ -265,7 +263,54 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
         return NoitaDamageProperty.deserializeNBT(propTag);
     }
 
-    // ==================== 辅助方法 ====================
+    public static boolean handleProjectileHit(EntityProjectileSpell projectile, HitResult result) {
+        CompoundTag data = projectile.getPersistentData();
+
+        if (!data.getBoolean("spell_to_power_active")) {
+            return false;
+        }
+
+        if (data.getBoolean("spell_to_power_damage_done")) {
+            return true;
+        }
+
+        float totalNoitaDamage = data.getFloat("spell_to_power_damage");
+        if (totalNoitaDamage <= 0) {
+            return false;
+        }
+
+        if (!(result instanceof EntityHitResult entityResult)) {
+            return false;
+        }
+
+        Entity target = entityResult.getEntity();
+        if (!(target instanceof LivingEntity livingTarget)) {
+            return false;
+        }
+
+        LivingEntity shooter = getCasterFromProjectile(projectile);
+        if (shooter == null) {
+            return false;
+        }
+
+        NoitaDamageProperty noitaProp = PROJECTILE_NOITA_DAMAGE.get(projectile.getId());
+        if (noitaProp != null) {
+            NoitaDamageEvent event = new NoitaDamageEvent(target, shooter, noitaProp);
+            MinecraftForge.EVENT_BUS.post(event);
+        }
+
+        data.putBoolean("spell_to_power_damage_done", true);
+
+        DamageSource source = DamageUtil.source(
+            projectile.level(),
+            DamageTypesRegistry.GENERIC_SPELL_DAMAGE,
+            shooter instanceof Player ? (Player) shooter : null
+        );
+        livingTarget.hurt(source, totalNoitaDamage);
+
+        PROJECTILE_NOITA_DAMAGE.remove(projectile.getId());
+        return true;
+    }
 
     public static LivingEntity getCasterFromProjectile(EntityProjectileSpell projectile) {
         if (projectile == null || projectile.spellResolver == null) {
@@ -274,7 +319,7 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
         return projectile.spellResolver.spellContext.getUnwrappedCaster();
     }
 
-    private static List<EntityProjectileSpell> getProjectilesFromCaster(Level level, LivingEntity caster, int tick) {
+    private List<EntityProjectileSpell> getProjectilesFromCaster(Level level, LivingEntity caster, int tick) {
         AABB bounds = new AABB(
                 caster.getX() - 15, caster.getY() - 10, caster.getZ() - 15,
                 caster.getX() + 15, caster.getY() + 10, caster.getZ() + 15
@@ -321,6 +366,9 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
         if (MAIN_PROJECTILES.size() > 100) {
             MAIN_PROJECTILES.clear();
         }
+        if (SPELL_TO_POWER_SETTLED.size() > 100) {
+            SPELL_TO_POWER_SETTLED.clear();
+        }
         TICK_PROJECTILES.keySet().removeIf(tick -> tick < expireThreshold);
         PROJECTILE_NOITA_DAMAGE.keySet().removeIf(id -> {
             return !PROCESSED_PROJECTILES.contains(id);
@@ -334,5 +382,6 @@ public class EffectSpellToPower extends AbstractEffect implements IDamageEffect 
         PROCESSED_PROJECTILES.remove(id);
         MAIN_PROJECTILES.remove(id);
         PROJECTILE_SPAWN_TICK.remove(id);
+        SPELL_TO_POWER_SETTLED.remove(id);
     }
 }

@@ -1,0 +1,16 @@
+{
+  "name": "嗜血",
+  "icon": "ars_noita_addition:effect_bloodthirsty",
+  "category": "ars_nouveau:glyphs_2",
+  "sortnum": 53,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "为当前魔弹提供 7.5 法强加成，但魔弹会伤害施法者自身。$(br)高法强，并且不削减魔弹速度，也没有弹跳会导致自伤。"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "ars_noita_addition:effect_bloodthirsty"
+    }
+  ]
+}

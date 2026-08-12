@@ -10,5 +10,7 @@
     "ars_noita_addition.glyph_name.effect_sawblade": "Sawblade",
     "ars_noita_addition.glyph_desc.effect_sawblade": "Deals 20 damage, but can damage the caster.",
     "ars_noita_addition.glyph_name.effect_rebound": "Rebound",
-    "ars_noita_addition.glyph_desc.effect_rebound": "Projectile bounces off blocks and entities. +3 rebound count."
+    "ars_noita_addition.glyph_desc.effect_rebound": "Projectile bounces off blocks and entities. +3 rebound count.",
+    "ars_noita_addition.glyph_name.effect_bloodthirsty": "Bloodthirsty",
+    "ars_noita_addition.glyph_desc.effect_bloodthirsty": "Infuses the spell with bloodthirsty power, granting 7.5 spell power, but the projectile will damage the caster."
 }

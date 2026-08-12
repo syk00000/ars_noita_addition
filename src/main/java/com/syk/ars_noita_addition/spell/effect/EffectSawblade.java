@@ -20,6 +20,8 @@ public class EffectSawblade extends AbstractEffect implements IDamageEffect, INo
     public static final float BASE_DAMAGE = 20.0f;
     public static final float SELF_DAMAGE_MULTIPLIER = 1.0f;
 
+    public static final String KEY_SELF_DAMAGE = "sawblade_self_damage";
+
     private EffectSawblade() {
         super(ArsNoitaAddition.prefix("effect_sawblade"), "Sawblade");
     }
@@ -65,37 +67,13 @@ public class EffectSawblade extends AbstractEffect implements IDamageEffect, INo
         if (projectile == null) return;
 
         projectile.getPersistentData().putBoolean("sawblade_active", true);
-        projectile.getPersistentData().putBoolean("sawblade_self_damage", true);
+        projectile.getPersistentData().putBoolean(KEY_SELF_DAMAGE, true);
 
-        // 锯片：恶意弹跳 = true，弹跳次数 = 1
         EffectRebound.setBounceProperties(projectile, caster, 1, true);
     }
 
     public static boolean isSawbladeProjectile(EntityProjectileSpell projectile) {
         return projectile != null && projectile.getPersistentData().getBoolean("sawblade_active");
-    }
-
-    public static boolean handleSelfDamage(EntityProjectileSpell projectile, LivingEntity victim) {
-        if (projectile == null || victim == null) return false;
-        if (!isSawbladeProjectile(projectile)) return false;
-        if (!projectile.getPersistentData().getBoolean("sawblade_self_damage")) return false;
-
-        LivingEntity caster = getCasterFromProjectile(projectile);
-        if (caster == null || !caster.equals(victim)) {
-            return false;
-        }
-
-        float selfDamage = BASE_DAMAGE * SELF_DAMAGE_MULTIPLIER;
-        victim.hurt(projectile.damageSources().magic(), selfDamage);
-
-        return true;
-    }
-
-    private static LivingEntity getCasterFromProjectile(EntityProjectileSpell projectile) {
-        if (projectile.spellResolver == null) {
-            return null;
-        }
-        return projectile.spellResolver.spellContext.getUnwrappedCaster();
     }
 
     public static void cleanupProjectile(EntityProjectileSpell projectile) {

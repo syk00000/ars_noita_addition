@@ -6,9 +6,7 @@ import com.syk.ars_noita_addition.spell.effect.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -24,24 +22,21 @@ public class ArsNoitaAddition {
     public ArsNoitaAddition() {
         IEventBus modbus = FMLJavaModLoadingContext.get().getModEventBus();
 
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ArsNoitaConfig.SERVER_SPEC, MODID + "-server.toml");
-
         modbus.addListener(this::commonSetup);
         modbus.addListener(this::clientSetup);
 
-        // 注册魔符
         GlyphRegistry.registerSpell(EffectSpellToPower.INSTANCE);
         GlyphRegistry.registerSpell(EffectAddMana.INSTANCE);
         GlyphRegistry.registerSpell(EffectHeavyStrike.INSTANCE);
         GlyphRegistry.registerSpell(EffectDamageBoost.INSTANCE);
         GlyphRegistry.registerSpell(EffectSawblade.INSTANCE);
         GlyphRegistry.registerSpell(EffectRebound.INSTANCE);
+        GlyphRegistry.registerSpell(EffectBloodthirsty.INSTANCE);
 
-        // 注册伤害增强器
         DamageEnhanceManager.registerEnhancer(EffectHeavyStrike.INSTANCE);
         DamageEnhanceManager.registerEnhancer(EffectDamageBoost.INSTANCE);
+        DamageEnhanceManager.registerEnhancer(EffectBloodthirsty.INSTANCE);
 
-        // 注册事件监听
         MinecraftForge.EVENT_BUS.register(EffectSpellToPower.INSTANCE);
 
         LOGGER.info("ArsNoitaAddition 加载完成");
